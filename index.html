@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERIGE ERP — Gestão de Obras</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+ --brand:#2f6df6; --brand-d:#1f52c4; --brand-soft:#eaf1fe;
+ --bg:#f4f6fb; --card:#ffffff; --line:#e7ecf3; --line2:#eef2f7;
+ --txt:#1e293b; --muted:#7c8aa0; --muted2:#94a3b8;
+ --green:#16a34a; --green-s:#e7f7ee; --red:#e5484d; --red-s:#fdecec;
+ --amber:#f59e0b; --amber-s:#fef3e2; --purple:#8b5cf6; --purple-s:#f0ebfe;
+ --cyan:#0ea5e9; --cyan-s:#e6f6fe;
+ --radius:16px; --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Inter,system-ui,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#d4dce7;border-radius:8px}
+.app{display:flex;min-height:100vh}
+/* SIDEBAR */
+.sidebar{width:236px;background:var(--card);border-right:1px solid var(--line);position:fixed;top:0;bottom:0;left:0;display:flex;flex-direction:column;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid var(--line2)}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#2f6df6,#5b8dfd);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px}
+.brand b{font-size:16px}.brand span{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.5px}
+.nav{flex:1;overflow-y:auto;padding:10px 12px}
+.nav .grp{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted2);padding:14px 10px 6px;font-weight:700}
+.nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#475569;text-decoration:none;font-weight:500;cursor:pointer;margin-bottom:2px;font-size:13.5px}
+.nav a .ic{width:19px;text-align:center;font-size:15px}
+.nav a:hover{background:#f5f8fd}
+.nav a.active{background:var(--brand);color:#fff;box-shadow:0 6px 14px rgba(47,109,246,.28)}
+.nav a .badge{margin-left:auto;background:var(--green-s);color:var(--green);font-size:9px;font-weight:700;padding:2px 6px;border-radius:6px}
+.nav a.active .badge{background:rgba(255,255,255,.25);color:#fff}
+.orgcard{margin:12px;padding:12px;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;gap:10px}
+.orgcard .av{width:34px;height:34px;border-radius:8px;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.orgcard small{color:var(--muted);font-size:11px}
+/* MAIN */
+.main{margin-left:236px;flex:1;min-width:0}
+.topbar{height:62px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 24px;position:sticky;top:0;z-index:15}
+.search{flex:1;max-width:440px;position:relative}
+.search input{width:100%;border:1px solid var(--line);background:#f8fafc;border-radius:10px;padding:9px 12px 9px 34px;font-size:13px;outline:none}
+.search input:focus{border-color:var(--brand);background:#fff}
+.search .si{position:absolute;left:11px;top:9px;color:var(--muted2)}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.qbtn{background:var(--brand);color:#fff;border:none;padding:9px 15px;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer;display:flex;gap:7px;align-items:center}
+.qbtn:hover{background:var(--brand-d)}
+.tb-ic{width:38px;height:38px;border-radius:10px;background:#f5f8fd;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;font-size:16px}
+.tb-ic .dot{position:absolute;top:6px;right:7px;background:var(--red);color:#fff;font-size:9px;font-weight:700;min-width:15px;height:15px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.content{padding:22px 24px 60px}
+/* HERO */
+.hero{background:linear-gradient(115deg,#eef4ff 0%,#f7faff 55%,#fef6ef 100%);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;display:flex;justify-content:space-between;gap:24px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero h1{font-size:26px;margin-bottom:6px}
+.hero p{color:#5b6b82;max-width:340px;line-height:1.5}
+.hero .meta{display:flex;gap:22px;margin-top:18px;font-size:13px;color:#5b6b82}
+.hero .meta b{color:var(--txt)}
+.ai-insight{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;width:300px;box-shadow:var(--shadow);flex-shrink:0}
+.ai-insight .gauge{display:flex;align-items:center;gap:14px}
+.ring{--p:78;width:78px;height:78px;border-radius:50%;background:conic-gradient(var(--brand) calc(var(--p)*1%),#e9eef7 0);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ring i{width:60px;height:60px;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal}
+.ring i b{font-size:20px}.ring i s{font-size:9px;color:var(--muted);text-decoration:none}
+.ai-insight .key{margin-top:14px;background:var(--brand-soft);border-radius:10px;padding:10px 12px;font-size:12px;color:#33507e}
+/* KPI ROW */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:var(--shadow)}
+.kpi .chip{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:10px}
+.kpi .val{font-size:23px;font-weight:700}
+.kpi .lbl{font-size:11.5px;color:var(--muted);margin-top:2px}
+.kpi .delta{font-size:11px;font-weight:600;margin-top:7px}
+.up{color:var(--green)}.down{color:var(--red)}
+/* GRID */
+.grid{display:grid;gap:16px}
+.g-3{grid-template-columns:1.15fr 1.5fr 1.1fr}
+.g-main{grid-template-columns:1fr 320px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card h3{font-size:15px;margin-bottom:2px}
+.card .sub{font-size:11.5px;color:var(--muted2)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.link{color:var(--brand);font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
+.donut-wrap{display:flex;align-items:center;gap:18px}
+.donut-box{position:relative;width:150px;height:150px;flex-shrink:0}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.donut-center b{font-size:24px}.donut-center s{font-size:11px;color:var(--muted);text-decoration:none}
+.legend{font-size:12px;flex:1}
+.legend .li{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:5px 0}
+.legend .li .nm{display:flex;align-items:center;gap:7px;color:#5b6b82}
+.legend .dotc{width:9px;height:9px;border-radius:3px}
+.legend .li b{font-weight:600}
+/* progress bars */
+.perf .row{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--line2)}
+.perf .row:last-child{border:0}
+.perf .ico{width:34px;height:34px;border-radius:9px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.perf .nm{flex:1;min-width:0}
+.perf .nm b{font-size:13px;display:block}.perf .nm small{color:var(--muted2);font-size:11px}
+.perf .bar{width:90px;height:6px;background:#eef2f7;border-radius:6px;overflow:hidden;flex-shrink:0}
+.perf .bar i{display:block;height:100%;border-radius:6px;background:var(--brand)}
+.perf .pct{width:38px;text-align:right;font-weight:700;font-size:13px}
+/* side panel */
+.panel h3{font-size:15px}
+.tasklist .t{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line2)}
+.tasklist .t:last-child{border:0}
+.chk{width:17px;height:17px;border:2px solid #cbd5e1;border-radius:5px;margin-top:1px;cursor:pointer;flex-shrink:0}
+.chk.done{background:var(--brand);border-color:var(--brand);position:relative}
+.chk.done::after{content:'✓';color:#fff;font-size:11px;position:absolute;left:2px;top:-2px}
+.tasklist .t .d{flex:1}.tasklist .t b{font-size:13px}.tasklist .t small{color:var(--muted2);font-size:11px;display:block}
+.pri{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:6px}
+.pri.High{background:var(--red-s);color:var(--red)}.pri.Medium{background:var(--amber-s);color:var(--amber)}.pri.Low{background:var(--cyan-s);color:var(--cyan)}
+.notif .n{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line2);align-items:flex-start}
+.notif .n:last-child{border:0}
+.notif .nd{width:9px;height:9px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.notif .n small{color:var(--muted2);font-size:11px}
+/* quicklinks */
+.qlinks{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;margin:16px 0}
+.ql{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:15px 8px;text-align:center;cursor:pointer;box-shadow:var(--shadow)}
+.ql:hover{border-color:var(--brand);transform:translateY(-2px);transition:.15s}
+.ql .qi{width:40px;height:40px;border-radius:11px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.ql b{font-size:12px}
+/* bottom lists */
+.g-bottom{grid-template-columns:repeat(3,1fr)}
+.list .i{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line2);align-items:flex-start}
+.list .i:last-child{border:0}
+.list .st{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.list .i b{font-size:13px}.list .i small{color:var(--muted2);font-size:11px;display:block;margin-top:1px}
+.list .i .meta{margin-left:auto;text-align:right;flex-shrink:0}
+.list .i .meta .tag{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:6px}
+.list .i .meta small{font-size:10.5px}
+/* MODULE PAGES */
+.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:12px}
+.page-head h1{font-size:22px}.page-head p{color:var(--muted);font-size:13px;margin-top:3px}
+.actions{display:flex;gap:10px}
+.btn{border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer;display:flex;gap:7px;align-items:center;color:var(--txt)}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}.btn.pri:hover{background:var(--brand-d);color:#fff}
+.tablecard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted2);padding:12px 16px;background:#fafbfd;border-bottom:1px solid var(--line);font-weight:700}
+td{padding:12px 16px;border-bottom:1px solid var(--line2);font-size:13px}
+tr:last-child td{border:0}
+tbody tr:hover{background:#fafcff}
+.tag{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:7px;display:inline-block}
+.t-green{background:var(--green-s);color:var(--green)}.t-red{background:var(--red-s);color:var(--red)}
+.t-amber{background:var(--amber-s);color:var(--amber)}.t-blue{background:var(--brand-soft);color:var(--brand)}
+.t-gray{background:#eef2f7;color:#64748b}
+.empty{padding:44px;text-align:center;color:var(--muted2)}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.overlay.on{display:flex}
+.modal{background:#fff;border-radius:16px;width:520px;max-width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal .mh{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modal .mh b{font-size:16px}
+.modal .mb{padding:20px 22px}
+.modal .mf{padding:16px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:13px;outline:none;font-family:inherit}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand)}
+.x{cursor:pointer;color:var(--muted2);font-size:20px;line-height:1;border:none;background:none}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--muted);cursor:pointer;background:#fafbfd}
+.drop:hover{border-color:var(--brand);color:var(--brand)}
+.pdfnote{background:var(--amber-s);color:#92600b;font-size:12px;padding:9px 12px;border-radius:9px;margin-top:12px;display:none}
+.toast{position:fixed;bottom:22px;right:22px;background:#0f172a;color:#fff;padding:12px 18px;border-radius:11px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:60;opacity:0;transform:translateY(12px);transition:.25s}
+.toast.on{opacity:1;transform:none}
+.chartbox{position:relative;height:230px}
+@media(max-width:1150px){.kpis{grid-template-columns:repeat(3,1fr)}.g-3,.g-main,.g-bottom,.qlinks{grid-template-columns:1fr}.qlinks{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="sidebar">
+  <div class="brand"><div class="logo">E</div><div><b>ERIGE</b><br><span>ERP DE OBRAS</span></div></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="orgcard"><div class="av">JS</div><div><b style="font-size:12.5px">João Silva</b><br><small>Gerente de Projetos</small></div></div>
+ </aside>
+ <div class="main">
+  <div class="topbar">
+   <div class="search"><span class="si">🔍</span><input placeholder="Buscar obras, serviços, materiais, PDFs..."></div>
+   <div class="tb-right">
+    <button class="btn" onclick="document.getElementById('xlsm').click()">📥 Carregar Excel</button>
+    <input type="file" id="xlsm" accept=".xlsm,.xlsx" style="display:none">
+    <button class="qbtn" onclick="openAdd(currentModule&&MOD[currentModule]?currentModule:'obras')">＋ Criar</button>
+    <div class="tb-ic">🔔<span class="dot">5</span></div>
+    <div class="tb-ic">✉️<span class="dot">3</span></div>
+   </div>
+  </div>
+  <div class="content" id="content"></div>
+ </div>
+</div>
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+/* ---------- DATA MODEL (base do ERP ERIGE) ---------- */
+const SEED={
+ obras:[{Codigo:'RES-01',Nome:'Residencial Demo',Cliente:'Construtora Exemplo Ltda',Local:'Cidade/UF',Responsavel:'João Silva',Valor:3000000,Status:'Em andamento'},
+        {Codigo:'GRF-01',Nome:'Greenfield Residences',Cliente:'Greenfield Inc.',Local:'Balneário',Responsavel:'Ana P.',Valor:2100000,Status:'Em andamento'},
+        {Codigo:'SKY-02',Nome:'Skyline Towers',Cliente:'Skyline Co.',Local:'Itapema',Responsavel:'Carlos M.',Valor:5400000,Status:'Planejada'}],
+ planSemanal:[{Semana:'2026-07-06',Servico:'Alvenaria',Local:'Tipo 1',Qtde:220,Equipe:'Eq. Alvenaria',Risco:'Chuva prevista'},
+        {Semana:'2026-07-06',Servico:'Reboco interno',Local:'Tipo 1',Qtde:300,Equipe:'Eq. Reboco',Risco:'—'},
+        {Semana:'2026-07-06',Servico:'Contrapiso',Local:'Tipo 1',Qtde:150,Equipe:'Eq. Reboco',Risco:'—'},
+        {Semana:'2026-07-06',Servico:'Revestimento cerâmico',Local:'Tipo 1',Qtde:120,Equipe:'Eq. Reboco',Risco:'—'},
+        {Semana:'2026-07-06',Servico:'Forro de gesso',Local:'Duplex Sup.',Qtde:100,Equipe:'Eq. Pintura',Risco:'—'},
+        {Semana:'2026-07-06',Servico:'Pintura 1ª etapa',Local:'Tipo 2',Qtde:400,Equipe:'Eq. Pintura',Risco:'—'}],
+ medicoes:[{Servico:'Alvenaria',Local:'Tipo 3',Prev:497,Exec:497,Data:'2025-08-20',Motivo:'—'},
+        {Servico:'Reboco interno',Local:'Tipo 3',Prev:652,Exec:620,Data:'2025-09-10',Motivo:'Chuva'},
+        {Servico:'Contrapiso',Local:'Tipo 3',Prev:245,Exec:245,Data:'2025-09-20',Motivo:'—'},
+        {Servico:'Revestimento cerâmico',Local:'Tipo 3',Prev:199,Exec:180,Data:'2025-10-05',Motivo:'Falta de material'},
+        {Servico:'Forro de gesso',Local:'Tipo 3',Prev:387,Exec:387,Data:'2025-10-20',Motivo:'—'},
+        {Servico:'Pisos e rodapés',Local:'Tipo 3',Prev:152,Exec:140,Data:'2025-11-05',Motivo:'Retrabalho'},
+        {Servico:'Alvenaria',Local:'Tipo 2',Prev:486,Exec:486,Data:'2025-09-05',Motivo:'—'},
+        {Servico:'Reboco interno',Local:'Tipo 2',Prev:600,Exec:540,Data:'2025-09-25',Motivo:'Equipe reduzida'}],
+ materiais:[{Codigo:'M001',Nome:'Bloco cerâmico 14x19x39',Categoria:'Alvenaria',Un:'un',Saldo:1200,Minimo:500},
+        {Codigo:'M004',Nome:'Argamassa de reboco',Categoria:'Argamassas',Un:'m³',Saldo:2,Minimo:3},
+        {Codigo:'M007',Nome:'Placa cerâmica parede',Categoria:'Revestimentos',Un:'m²',Saldo:200,Minimo:100},
+        {Codigo:'M010',Nome:'Placa de gesso (forro)',Categoria:'Gesso',Un:'m²',Saldo:0,Minimo:100},
+        {Codigo:'M013',Nome:'Massa corrida PVA',Categoria:'Pintura',Un:'kg',Saldo:0,Minimo:150}],
+ compras:[{Sol:'SC01',Material:'Bloco cerâmico 14x19x39',Necessaria:2750,Saldo:1200,Comprar:1550,Urgencia:'Alta',Status:'Solicitado'},
+        {Sol:'SC03',Material:'Verga pré-moldada',Necessaria:66,Saldo:0,Comprar:66,Urgencia:'Emergencial',Status:'Solicitado'},
+        {Sol:'SC08',Material:'Argamassa colante AC-III',Necessaria:600,Saldo:0,Comprar:600,Urgencia:'Emergencial',Status:'Em cotação'},
+        {Sol:'SC10',Material:'Placa de gesso (forro)',Necessaria:105,Saldo:0,Comprar:105,Urgencia:'Emergencial',Status:'Solicitado'},
+        {Sol:'SC11',Material:'Massa corrida PVA',Necessaria:320,Saldo:0,Comprar:320,Urgencia:'Emergencial',Status:'Aprovado'}],
+ diario:[{Data:'2026-07-06',Local:'Tipo 1',Equipe:'Eq. Alvenaria',Clima:'Bom',Servicos:'Alvenaria pav. Tipo 1',Qtde:180,Problemas:'—'},
+        {Data:'2026-07-06',Local:'Tipo 1',Equipe:'Eq. Reboco',Clima:'Chuva à tarde',Servicos:'Reboco interno',Qtde:120,Problemas:'Parada 2h por chuva'}],
+ documentos:[{Nome:'Contrato CT01 - Exemplo.pdf',Tipo:'Contrato',Obra:'Residencial Demo',Data:'2025-05-02'},
+        {Nome:'Cronograma físico-financeiro.pdf',Tipo:'Cronograma',Obra:'Residencial Demo',Data:'2025-05-10'}],
+ crono:[{Servico:'Alvenaria',Frente:'Tipo 3 (x8)',InicioPrev:'2025-08-01',FimPrev:'2025-08-20',InicioReal:'2025-08-01',FimReal:'2025-08-20'},
+        {Servico:'Reboco interno',Frente:'Tipo 3 (x8)',InicioPrev:'2025-08-21',FimPrev:'2025-09-10',InicioReal:'2025-08-22',FimReal:'2025-09-12'},
+        {Servico:'Contrapiso',Frente:'Tipo 3 (x8)',InicioPrev:'2025-09-11',FimPrev:'2025-09-20',InicioReal:'2025-09-11',FimReal:'2025-09-20'},
+        {Servico:'Revestimento cerâmico',Frente:'Tipo 3 (x8)',InicioPrev:'2025-09-21',FimPrev:'2025-10-05',InicioReal:'2025-09-22',FimReal:'2025-10-08'},
+        {Servico:'Forro de gesso',Frente:'Tipo 3 (x8)',InicioPrev:'2025-10-06',FimPrev:'2025-10-20',InicioReal:'2025-10-06',FimReal:'2025-10-20'},
+        {Servico:'Massa corrida',Frente:'Tipo 2',InicioPrev:'2026-07-06',FimPrev:'2026-07-24',InicioReal:'',FimReal:''},
+        {Servico:'Alvenaria',Frente:'Tipo 1 - Dif',InicioPrev:'2026-07-06',FimPrev:'2026-07-28',InicioReal:'',FimReal:''},
+        {Servico:'Chapisco fachada',Frente:'Fachada TA - Frente',InicioPrev:'2026-07-15',FimPrev:'2026-07-28',InicioReal:'',FimReal:''},
+        {Servico:'Reboco fachada',Frente:'Fachada TA - Frente',InicioPrev:'2026-08-01',FimPrev:'2026-09-10',InicioReal:'',FimReal:''}]
+};
+
+/* módulos: schema de colunas (label, chave, tipo, tag?) */
+const MOD={
+ obras:{icon:'🏗️',title:'Obras / Projetos',desc:'Cadastro das obras e contratos',cols:[
+   {k:'Codigo',l:'Código'},{k:'Nome',l:'Nome'},{k:'Cliente',l:'Cliente'},{k:'Local',l:'Local'},
+   {k:'Responsavel',l:'Responsável'},{k:'Valor',l:'Valor (R$)',t:'money'},{k:'Status',l:'Status',t:'statusObra'}]},
+ planSemanal:{icon:'🗓️',title:'Planejamento Semanal',desc:'O que será executado nesta semana — dispara compras',cols:[
+   {k:'Semana',l:'Semana'},{k:'Servico',l:'Serviço'},{k:'Local',l:'Frente'},{k:'Qtde',l:'Qtde'},
+   {k:'Equipe',l:'Equipe'},{k:'Risco',l:'Risco'}]},
+ medicoes:{icon:'📏',title:'Medições / Progresso',desc:'Avanço físico previsto x executado',cols:[
+   {k:'Servico',l:'Serviço'},{k:'Local',l:'Frente'},{k:'Prev',l:'Previsto'},{k:'Exec',l:'Executado'},
+   {k:'_av',l:'Avanço',t:'avanco'},{k:'Data',l:'Data'},{k:'Motivo',l:'Motivo desvio'}]},
+ materiais:{icon:'📦',title:'Materiais & Estoque',desc:'Saldo e estoque mínimo',cols:[
+   {k:'Codigo',l:'Código'},{k:'Nome',l:'Material'},{k:'Categoria',l:'Categoria'},{k:'Un',l:'Un'},
+   {k:'Saldo',l:'Saldo'},{k:'Minimo',l:'Mínimo'},{k:'_est',l:'Situação',t:'estoque'}]},
+ compras:{icon:'🛒',title:'Solicitações de Compra',desc:'Geradas automaticamente pelo planejamento (necessidade − estoque)',cols:[
+   {k:'Sol',l:'Nº'},{k:'Material',l:'Material'},{k:'Necessaria',l:'Necessária'},{k:'Saldo',l:'Estoque'},
+   {k:'Comprar',l:'A comprar'},{k:'Urgencia',l:'Urgência',t:'urgencia'},{k:'Status',l:'Status',t:'statusCompra'}]},
+ crono:{icon:'📅',title:'Cronograma (Gantt)',desc:'Etapas por frente — previsto x realizado',cols:[
+   {k:'Servico',l:'Serviço'},{k:'Frente',l:'Frente'},{k:'InicioPrev',l:'Início prev.'},{k:'FimPrev',l:'Fim prev.'},
+   {k:'InicioReal',l:'Início real'},{k:'FimReal',l:'Fim real'},{k:'_pct',l:'% Exec',t:'pct'}]},
+ diario:{icon:'📝',title:'Diário de Obra',desc:'Registro diário (máx. 5 min)',cols:[
+   {k:'Data',l:'Data'},{k:'Local',l:'Frente'},{k:'Equipe',l:'Equipe'},{k:'Clima',l:'Clima'},
+   {k:'Servicos',l:'Serviços executados'},{k:'Qtde',l:'Qtde'},{k:'Problemas',l:'Problemas'}]},
+ documentos:{icon:'📄',title:'Documentos',desc:'Contratos, projetos e PDFs anexados',cols:[
+   {k:'Nome',l:'Arquivo'},{k:'Tipo',l:'Tipo'},{k:'Obra',l:'Obra'},{k:'Data',l:'Data'}]}
+};
+
+/* ---------- STATE ---------- */
+let DB=load(), currentModule=null, charts={};
+function load(){try{const s=localStorage.getItem('erige_erp');if(s)return JSON.parse(s)}catch(e){}return JSON.parse(JSON.stringify(SEED))}
+function save(){localStorage.setItem('erige_erp',JSON.stringify(DB))}
+function resetDB(){localStorage.removeItem('erige_erp');DB=JSON.parse(JSON.stringify(SEED));route('dashboard');toast('Dados restaurados')}
+
+/* ---------- HELPERS ---------- */
+const money=n=>'R$ '+Number(n||0).toLocaleString('pt-BR');
+const el=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
+function tagFor(type,v){
+ if(type==='urgencia')return `<span class="tag ${v==='Emergencial'?'t-red':v==='Alta'?'t-amber':'t-gray'}">${v}</span>`;
+ if(type==='statusCompra'){const m={'Solicitado':'t-gray','Em cotação':'t-blue','Aprovado':'t-amber','Comprado':'t-green','Entregue':'t-green'};return `<span class="tag ${m[v]||'t-gray'}">${v}</span>`}
+ if(type==='statusObra'){const m={'Em andamento':'t-green','Planejada':'t-blue','Paralisada':'t-red','Concluída':'t-gray'};return `<span class="tag ${m[v]||'t-gray'}">${v}</span>`}
+ return v;
+}
+/* KPIs calculados */
+function kpis(){
+ const m=DB.medicoes, av=m.length?m.reduce((s,r)=>s+(r.Exec/r.Prev),0)/m.length:0;
+ const abaixo=m.filter(r=>r.Exec/r.Prev<0.95).length;
+ const emerg=DB.compras.filter(c=>c.Urgencia==='Emergencial').length;
+ const horas={Alvenaria:.113,'Reboco interno':.53,Contrapiso:.53,'Revestimento cerâmico':.532,'Forro de gesso':.40,'Pintura 1ª etapa':.30};
+ const hh=DB.planSemanal.reduce((s,r)=>s+(r.Qtde*(horas[r.Servico]||.4)),0);
+ return {avanco:av,ativas:DB.obras.filter(o=>o.Status==='Em andamento').length,semana:DB.planSemanal.length,
+   emerg,solic:DB.compras.length,hh:Math.round(hh),abaixo,
+   custoReal:DB.calc?Math.round(DB.calc.custoReal):207755,
+   custoPrev:DB.calc?Math.round(DB.calc.custoPrev):306263,pend:18,tarefas:87};
+}
+
+/* ---------- ROUTER ---------- */
+const NAV=[
+ {g:'PRINCIPAL',items:[['dashboard','📊','Painel']]},
+ {g:'EXECUÇÃO',items:[['obras','🏗️','Obras'],['crono','📅','Cronograma'],['planSemanal','🗓️','Planej. Semanal'],['medicoes','📏','Medições'],['diario','📝','Diário de Obra']]},
+ {g:'SUPRIMENTOS',items:[['materiais','📦','Materiais'],['compras','🛒','Compras','emerg']]},
+ {g:'GESTÃO',items:[['documentos','📄','Documentos'],['relatorios','📈','Relatórios & IA']]}
+];
+function buildNav(){
+ const n=document.getElementById('nav');n.innerHTML='';
+ NAV.forEach(sec=>{
+  n.appendChild(el(`<div class="grp">${sec.g}</div>`));
+  sec.items.forEach(([id,ic,lb,badge])=>{
+   const a=el(`<a data-id="${id}"><span class="ic">${ic}</span>${lb}${badge?`<span class="badge">${kpis().emerg}</span>`:''}</a>`);
+   a.onclick=()=>route(id);n.appendChild(a);
+  });
+ });
+}
+function setActive(id){document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active',a.dataset.id===id))}
+function route(id){currentModule=MOD[id]?id:null;setActive(id);
+ if(id==='dashboard')renderDashboard();
+ else if(id==='relatorios')renderRelatorios();
+ else if(id==='crono')renderCrono();
+ else renderModule(id);
+ window.scrollTo(0,0);
+}
+
+/* ---------- CRONOGRAMA / GANTT ---------- */
+function pctExec(r){ // % executado da etapa: medicoes do mesmo servico+frente; senao datas reais
+ const ms=DB.medicoes.filter(m=>m.Servico===r.Servico&&m.Local===r.Frente);
+ if(ms.length){const p=ms.reduce((s,m)=>s+m.Prev,0),e=ms.reduce((s,m)=>s+m.Exec,0);return p?Math.min(1,e/p):0}
+ if(r.FimReal)return 1;
+ if(r.InicioReal){const t=Date.now(),a=+new Date(r.InicioReal),b=+new Date(r.FimPrev||r.FimReal);
+   return b>a?Math.max(0,Math.min(1,(t-a)/(b-a))):0}
+ return 0;
+}
+const GCOL={'Alvenaria':'#2f6df6','Reboco':'#8b5cf6','Contrapiso':'#0ea5e9','Revestimento':'#f59e0b',
+ 'Forro':'#16a34a','Piso':'#e5484d','Massa':'#d946ef','Acrílica':'#d946ef','Selador':'#d946ef','Pintura':'#d946ef',
+ 'Textura':'#db7706','Chapisco':'#64748b','Fachada':'#0d9488','Pastilha':'#0d9488','Encunhamento':'#7c3aed'};
+const gcol=s=>{for(const k in GCOL)if(s.startsWith(k)||s.includes(k))return GCOL[k];return '#2f6df6'};
+function renderCrono(){
+ const mod=MOD.crono,data=(DB.crono||[]).filter(r=>r.InicioPrev&&r.FimPrev);
+ const c=document.getElementById('content');
+ let gantt='<div class="card"><div class="empty">Nenhuma etapa no cronograma. Adicione ou carregue o Excel.</div></div>';
+ if(data.length){
+  const D=s=>+new Date(s+'T12:00');
+  let min=Math.min(...data.map(r=>D(r.InicioPrev))),max=Math.max(...data.map(r=>D(r.FimPrev),0));
+  data.forEach(r=>{if(r.FimReal)max=Math.max(max,D(r.FimReal))});
+  min=+new Date(new Date(min).getFullYear(),new Date(min).getMonth(),1);
+  max=+new Date(new Date(max).getFullYear(),new Date(max).getMonth()+1,1);
+  const tot=max-min,pos=t=>Math.max(0,Math.min(100,(t-min)/tot*100));
+  // meses
+  const MN=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  let mh='',cur=new Date(min);
+  while(+cur<max){const nx=new Date(cur.getFullYear(),cur.getMonth()+1,1);
+   mh+=`<div style="position:absolute;left:${pos(+cur)}%;width:${pos(+nx)-pos(+cur)}%;border-left:1px solid var(--line);padding:2px 0 2px 5px;font-size:9.5px;color:var(--muted2);white-space:nowrap;overflow:hidden">${MN[cur.getMonth()]}/${String(cur.getFullYear()).slice(2)}</div>`;
+   cur=nx}
+  const hoje=Date.now(),hj=(hoje>min&&hoje<max)?`<div style="position:absolute;top:0;bottom:0;left:${pos(hoje)}%;width:2px;background:var(--red);z-index:3" title="Hoje"></div>`:'';
+  // agrupar por frente
+  const grupos={};data.forEach(r=>{(grupos[r.Frente]=grupos[r.Frente]||[]).push(r)});
+  let rows='';
+  Object.entries(grupos).forEach(([fr,items])=>{
+   rows+=`<div style="display:flex;align-items:center;margin:10px 0 3px"><b style="font-size:12.5px">${fr}</b><span style="flex:1;border-bottom:1px dashed var(--line);margin-left:10px"></span></div>`;
+   items.forEach(r=>{
+    const a=D(r.InicioPrev),b=D(r.FimPrev)+86400000,p=pctExec(r),col=gcol(r.Servico);
+    const ra=r.InicioReal?D(r.InicioReal):null,rb=r.FimReal?D(r.FimReal)+86400000:null;
+    const atras=!r.FimReal&&b<hoje;
+    rows+=`<div style="display:flex;align-items:center;gap:10px;padding:3px 0">
+     <div style="width:190px;flex-shrink:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.Servico}">${r.Servico} ${atras?'<span class="tag t-red" style="font-size:8.5px;padding:1px 5px">atraso</span>':''}</div>
+     <div style="flex:1;position:relative;height:22px;background:#f6f8fb;border-radius:6px">
+      ${hj}
+      <div style="position:absolute;left:${pos(a)}%;width:${Math.max(1,pos(b)-pos(a))}%;top:4px;height:14px;border-radius:5px;background:${col}22;border:1.5px solid ${col}55">
+       <div style="height:100%;width:${Math.round(p*100)}%;background:${col};border-radius:4px"></div></div>
+      ${ra?`<div style="position:absolute;left:${pos(ra)}%;width:${Math.max(.6,pos(rb||hoje)-pos(ra))}%;top:19px;height:3px;border-radius:2px;background:var(--green)"></div>`:''}
+     </div>
+     <div style="width:40px;text-align:right;font-size:11.5px;font-weight:700;color:${p>=1?'var(--green)':'var(--txt)'}">${Math.round(p*100)}%</div>
+    </div>`;
+   });
+  });
+  gantt=`<div class="card"><div class="card-head"><div><h3>Gantt — previsto × executado</h3>
+    <div class="sub">Barra clara = previsto · preenchimento = % executado · traço verde = período real · linha vermelha = hoje</div></div></div>
+   <div style="position:relative;height:20px;margin-left:200px;margin-right:50px">${mh}</div>
+   <div>${rows}</div></div>`;
+ }
+ c.innerHTML=`
+  <div class="page-head"><div><h1>${mod.icon} ${mod.title}</h1><p>${mod.desc}</p></div>
+   <div class="actions"><button class="btn" onclick="openImport('crono')">📄 Importar PDF</button>
+    <button class="btn pri" onclick="openAdd('crono')">＋ Adicionar etapa</button></div></div>
+  ${gantt}
+  <div class="tablecard" style="margin-top:16px"><table><thead><tr>${mod.cols.map(x=>`<th>${x.l}</th>`).join('')}<th></th></tr></thead>
+   <tbody>${(DB.crono||[]).map((row,i)=>`<tr>${mod.cols.map(col=>`<td>${col.k==='_pct'?`<span class="tag ${pctExec(row)>=1?'t-green':pctExec(row)>0?'t-blue':'t-gray'}">${Math.round(pctExec(row)*100)}%</span>`:(row[col.k]||'—')}</td>`).join('')}
+    <td style="text-align:right"><span class="x" style="font-size:15px" onclick="delRow('crono',${i})">🗑️</span></td></tr>`).join('')}
+   </tbody></table></div>`;
+}
+
+/* ---------- DASHBOARD ---------- */
+function renderDashboard(){
+ const k=kpis();
+ const kpiDefs=[
+  ['🏗️','var(--brand-soft)','var(--brand)',k.ativas,'Obras ativas','+8% vs mês','up'],
+  ['✅','var(--green-s)','var(--green)',Math.round(k.avanco*100)+'%','Avanço físico médio','+6% vs mês','up'],
+  ['🗓️','var(--purple-s)','var(--purple)',k.semana,'Serviços na semana','esta semana','up'],
+  ['🛒','var(--red-s)','var(--red)',k.emerg,'Compras emergenciais','⚠ atenção','down'],
+  ['📋','var(--amber-s)','var(--amber)',k.solic,'Solicitações abertas','+5% ontem','up'],
+  ['👷','var(--cyan-s)','var(--cyan)',k.hh+'h','Horas-homem (semana)','planejadas','up']];
+ const c=document.getElementById('content');
+ c.innerHTML=`
+ <div class="hero">
+  <div>
+   <h1>Bom dia, João! 👋</h1>
+   <p>Veja o que está acontecendo nas suas obras hoje.</p>
+   <div class="meta"><div>📅 <b>06 Jul 2026</b>, Segunda</div><div>⛅ <b>28°C</b> Parcialmente nublado</div>
+    <div>${DB._fonte?`🟢 Fonte: <b>${DB._fonte}</b>`:`🟡 <b>Dados de exemplo</b> — clique em “Carregar Excel”`}</div></div>
+  </div>
+  <div class="ai-insight">
+   <div style="display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:12px">🧠 Insights de IA</div>
+   <div class="gauge"><div class="ring" style="--p:78"><i><b>78</b><s>/100</s></i></div>
+    <div><b style="font-size:13px">Probabilidade de sucesso</b><br><small style="color:var(--muted)">Boa chance de entrega no prazo</small></div></div>
+   <div class="key">💡 <b>Insight:</b> ${k.emerg} compras emergenciais nesta semana indicam falha no planejamento — antecipe a compra de gesso e massa.</div>
+  </div>
+ </div>
+ <div class="kpis">${kpiDefs.map(d=>`
+  <div class="kpi"><div class="chip" style="background:${d[1]};color:${d[2]}">${d[0]}</div>
+   <div class="val">${d[3]}</div><div class="lbl">${d[4]}</div><div class="delta ${d[6]}">${d[5]}</div></div>`).join('')}
+ </div>
+ <div class="grid g-3">
+  <div class="card"><div class="card-head"><div><h3>Orçamento</h3><div class="sub">Previsto x Realizado</div></div></div>
+   <div class="donut-wrap"><div class="donut-box"><canvas id="ch-donut"></canvas>
+    <div class="donut-center"><b>68%</b><s>utilizado</s></div></div>
+    <div class="legend">
+     <div class="li"><span class="nm"><span class="dotc" style="background:var(--brand)"></span>Orçamento total</span><b>${money(k.custoPrev)}</b></div>
+     <div class="li"><span class="nm"><span class="dotc" style="background:#93c5fd"></span>Custo realizado</span><b>${money(k.custoReal)}</b></div>
+     <div class="li"><span class="nm"><span class="dotc" style="background:#e2e8f0"></span>Saldo</span><b>${money(k.custoPrev-k.custoReal)}</b></div>
+    </div></div></div>
+  <div class="card"><div class="card-head"><div><h3>Curva S — avanço físico</h3><div class="sub">Previsto · Realizado · Meta</div></div><a class="link">Todas ▾</a></div>
+   <div class="chartbox"><canvas id="ch-curva"></canvas></div></div>
+  <div class="card panel"><div class="card-head"><h3>Minhas Tarefas</h3><a class="link" onclick="route('planSemanal')">Ver todas</a></div>
+   <div class="tasklist" id="tasks"></div></div>
+ </div>
+ <div class="qlinks">${Object.keys(MOD).map(id=>`
+  <div class="ql" onclick="route('${id}')"><div class="qi" style="background:var(--brand-soft)">${MOD[id].icon}</div><b>${MOD[id].title.split(' ')[0]}</b></div>`).join('')}
+ </div>
+ <div class="grid g-3">
+  <div class="card"><div class="card-head"><div><h3>Custo por disciplina</h3><div class="sub">Previsto x Realizado (R$)</div></div></div>
+   <div class="chartbox"><canvas id="ch-custo"></canvas></div></div>
+  <div class="card"><div class="card-head"><div><h3>Eficiência por serviço</h3><div class="sub">Executado / Previsto</div></div></div>
+   <div class="chartbox"><canvas id="ch-efic"></canvas></div></div>
+  <div class="card panel"><div class="card-head"><h3>Notificações</h3><a class="link">Ver todas</a></div>
+   <div class="notif">
+    <div class="n"><span class="nd" style="background:var(--green)"></span><div><b style="font-size:13px">Pedido ${DB.compras[0]?.Sol} aprovado</b><small>10:45</small></div></div>
+    <div class="n"><span class="nd" style="background:var(--brand)"></span><div><b style="font-size:13px">RFI-245 requer sua revisão</b><small>09:30</small></div></div>
+    <div class="n"><span class="nd" style="background:var(--red)"></span><div><b style="font-size:13px">Atraso previsto na Torre B</b><small>Ontem</small></div></div>
+    <div class="n"><span class="nd" style="background:var(--amber)"></span><div><b style="font-size:13px">Auditoria de segurança amanhã</b><small>Ontem</small></div></div>
+   </div></div>
+ </div>
+ <div class="grid g-bottom" style="margin-top:16px">
+  <div class="card list"><div class="card-head"><h3>Atualizações recentes</h3><a class="link" onclick="route('medicoes')">Ver</a></div>
+   ${DB.medicoes.slice(0,4).map(m=>`<div class="i"><span class="st" style="background:${m.Exec/m.Prev>=.95?'var(--green)':'var(--amber)'}"></span>
+     <div><b>${m.Servico} — ${m.Local}</b><small>${Math.round(m.Exec/m.Prev*100)}% executado</small></div>
+     <div class="meta"><small>${m.Data}</small></div></div>`).join('')}</div>
+  <div class="card list"><div class="card-head"><h3>Alertas críticos</h3><a class="link" onclick="route('compras')">Ver</a></div>
+   ${DB.compras.filter(c=>c.Urgencia==='Emergencial').slice(0,4).map(c=>`<div class="i"><span class="st" style="background:var(--red)"></span>
+     <div><b>${c.Material}</b><small>Estoque zerado — comprar ${c.Comprar}</small></div>
+     <div class="meta"><span class="tag t-red">${c.Urgencia}</span></div></div>`).join('')}</div>
+  <div class="card list"><div class="card-head"><h3>Desempenho por obra</h3><a class="link" onclick="route('obras')">Ver</a></div>
+   <div class="perf">${DB.obras.map((o,i)=>{const p=[72,58,41][i]||50;return `<div class="row"><div class="ico">🏢</div>
+     <div class="nm"><b>${o.Nome}</b><small>${o.Local}</small></div>
+     <div class="bar"><i style="width:${p}%"></i></div><div class="pct">${p}%</div></div>`}).join('')}</div></div>
+ </div>`;
+ renderTasks();drawCharts(k);
+}
+function renderTasks(){
+ const t=DB.planSemanal.slice(0,4).map((p,i)=>({t:p.Servico+' — '+p.Local,s:p.Equipe,p:['High','Medium','Medium','Low'][i]||'Low',done:false}));
+ document.getElementById('tasks').innerHTML=t.map((x,i)=>`<div class="t"><div class="chk ${x.done?'done':''}" onclick="this.classList.toggle('done')"></div>
+  <div class="d"><b>${x.t}</b><small>${x.s}</small></div><span class="pri ${x.p}">${x.p==='High'?'Alta':x.p==='Medium'?'Média':'Baixa'}</span></div>`).join('');
+}
+function drawCharts(k){
+ Object.values(charts).forEach(c=>c&&c.destroy());charts={};
+ const gI=id=>document.getElementById(id);
+ const grid={color:'#eef2f7'},noleg={legend:{display:false}};
+ charts.donut=new Chart(gI('ch-donut'),{type:'doughnut',data:{labels:['Realizado','Saldo'],
+   datasets:[{data:[68,32],backgroundColor:['#2f6df6','#e8eef7'],borderWidth:0}]},
+   options:{cutout:'72%',plugins:{legend:{display:false}}}});
+ const cv=DB.calc?.curva||{labels:['Jul','Ago','Set','Out','Nov','Dez','Jan','Fev','Mar','Abr','Mai','Jun','Jul'],
+   prev:[6,13,22,33,45,57,68,78,86,92,96,99,100],real:[5,11,19,29,41,53,63,72,80,null,null,null,null]};
+ charts.curva=new Chart(gI('ch-curva'),{type:'line',data:{labels:cv.labels,datasets:[
+   {label:'Previsto',data:cv.prev,borderColor:'#94a3b8',backgroundColor:'transparent',tension:.35,pointRadius:0,borderWidth:2},
+   {label:'Realizado',data:cv.real,borderColor:'#2f6df6',backgroundColor:'rgba(47,109,246,.08)',fill:true,tension:.35,pointRadius:0,borderWidth:2.5}]},
+   options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}},scales:{y:{grid,ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}});
+ const disc=DB.calc?.custoServ?.map(x=>[x[0].length>12?x[0].slice(0,11)+'.':x[0],x[1],x[2]])
+   ||[['ALV',61929,61929],['REB',45072,41760],['CON',19400,19400],['CER',31801,30338],['GES',37098,35478],['PIS',12160,11200],['PIN',13208,7650],['FAC',85595,0]];
+ charts.custo=new Chart(gI('ch-custo'),{type:'bar',data:{labels:disc.map(d=>d[0]),datasets:[
+   {label:'Previsto',data:disc.map(d=>d[1]),backgroundColor:'#c7d7fb'},
+   {label:'Realizado',data:disc.map(d=>d[2]),backgroundColor:'#2f6df6'}]},
+   options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}},scales:{y:{grid,ticks:{callback:v=>'R$'+(v/1000)+'k'}},x:{grid:{display:false}}}}});
+ const ef={},efc={};DB.medicoes.forEach(m=>{ef[m.Servico]=(ef[m.Servico]||0)+m.Exec;efc[m.Servico]=(efc[m.Servico]||0)+m.Prev});
+ const labels=Object.keys(ef),vals=labels.map(s=>Math.round(ef[s]/efc[s]*100));
+ charts.efic=new Chart(gI('ch-efic'),{type:'bar',data:{labels,datasets:[{data:vals,
+   backgroundColor:vals.map(v=>v>=95?'#2f6df6':'#f59e0b'),borderRadius:5}]},
+   options:{indexAxis:'y',maintainAspectRatio:false,plugins:noleg,scales:{x:{grid,max:100,ticks:{callback:v=>v+'%'}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+}
+
+/* ---------- MODULE PAGE ---------- */
+function cellVal(mod,row,col){
+ if(col.k==='_av'){const p=Math.round(row.Exec/row.Prev*100);return `<span class="tag ${p>=95?'t-green':p>=90?'t-amber':'t-red'}">${p}%</span>`}
+ if(col.k==='_est'){const low=row.Saldo<=row.Minimo;return `<span class="tag ${row.Saldo<=0?'t-red':low?'t-amber':'t-green'}">${row.Saldo<=0?'Zerado':low?'Abaixo do mínimo':'OK'}</span>`}
+ let v=row[col.k];
+ if(col.t==='money')return money(v);
+ if(col.t)return tagFor(col.t,v);
+ return v??'—';
+}
+function renderModule(id){
+ const mod=MOD[id],data=DB[id]||[];
+ const c=document.getElementById('content');
+ let strip='';
+ if(id==='compras'){const em=data.filter(x=>x.Urgencia==='Emergencial').length,tot=data.reduce((s,x)=>s+x.Comprar,0);
+  strip=`<div class="stat-strip">${miniStat('Solicitações',data.length,'📋','var(--brand)')}${miniStat('Emergenciais',em,'⚠️','var(--red)')}${miniStat('Itens a comprar',tot,'📦','var(--amber)')}${miniStat('Em cotação',data.filter(x=>x.Status==='Em cotação').length,'🔍','var(--cyan)')}</div>`}
+ if(id==='medicoes'){const av=data.length?Math.round(data.reduce((s,r)=>s+r.Exec/r.Prev,0)/data.length*100):0;
+  strip=`<div class="stat-strip">${miniStat('Medições',data.length,'📏','var(--brand)')}${miniStat('Avanço médio',av+'%','✅','var(--green)')}${miniStat('Abaixo da meta',data.filter(r=>r.Exec/r.Prev<.95).length,'📉','var(--red)')}${miniStat('Com desvio',data.filter(r=>r.Motivo!=='—').length,'📝','var(--amber)')}</div>`}
+ c.innerHTML=`
+  <div class="page-head"><div><h1>${mod.icon} ${mod.title}</h1><p>${mod.desc}</p></div>
+   <div class="actions"><button class="btn" onclick="openImport('${id}')">📄 Importar PDF</button>
+    <button class="btn pri" onclick="openAdd('${id}')">＋ Adicionar</button></div></div>
+  ${strip}
+  <div class="tablecard"><table><thead><tr>${mod.cols.map(x=>`<th>${x.l}</th>`).join('')}<th></th></tr></thead>
+   <tbody>${data.length?data.map((row,i)=>`<tr>${mod.cols.map(col=>`<td>${cellVal(mod,row,col)}</td>`).join('')}
+    <td style="text-align:right"><span class="x" style="font-size:15px" title="Excluir" onclick="delRow('${id}',${i})">🗑️</span></td></tr>`).join(''):
+    `<tr><td colspan="${mod.cols.length+1}"><div class="empty">Nenhum registro. Clique em <b>Adicionar</b> ou <b>Importar PDF</b>.</div></td></tr>`}
+   </tbody></table></div>`;
+}
+function miniStat(l,v,ic,col){return `<div class="card" style="display:flex;gap:12px;align-items:center;padding:14px"><div class="chip" style="width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;background:${col}18;color:${col}">${ic}</div><div><div style="font-size:21px;font-weight:700">${v}</div><div style="font-size:11.5px;color:var(--muted)">${l}</div></div></div>`}
+function delRow(id,i){DB[id].splice(i,1);save();route(id);toast('Registro excluído')}
+
+/* ---------- RELATÓRIOS ---------- */
+function renderRelatorios(){
+ const k=kpis();
+ document.getElementById('content').innerHTML=`
+ <div class="page-head"><div><h1>📈 Relatórios & IA</h1><p>Leitura executiva gerada a partir das tabelas do sistema</p></div></div>
+ <div class="card" style="margin-bottom:16px"><div class="card-head"><h3>🧠 Relatório executivo automático</h3></div>
+  <p style="line-height:1.7;color:#33415c">A obra <b>Residencial Demo</b> executou <b>${Math.round(k.avanco*100)}%</b> do previsto no acumulado.
+  Foram identificadas <b>${k.emerg} compras emergenciais</b> nesta semana (gesso, massa corrida e argamassa colante), indicando falha no planejamento de suprimentos.
+  <b>${k.abaixo} serviços</b> ficaram abaixo da meta de 95% — reboco e pintura com produtividade reduzida por chuva e equipe reduzida.
+  Custo realizado acumulado de <b>${money(k.custoReal)}</b> contra <b>${money(k.custoPrev)}</b> previsto no escopo medido.
+  <br><br><b>Recomendação:</b> antecipar a compra dos materiais da próxima semana e revisar a composição da equipe de reboco.</p></div>
+ <div class="grid g-bottom">
+  ${miniStat('Avanço físico',Math.round(k.avanco*100)+'%','✅','var(--green)')}
+  ${miniStat('Compras emergenciais',k.emerg,'⚠️','var(--red)')}
+  ${miniStat('Serviços abaixo da meta',k.abaixo,'📉','var(--amber)')}
+ </div>`;
+}
+
+/* ---------- ADD (manual) ---------- */
+function openAdd(id){
+ const mod=MOD[id];const cols=mod.cols.filter(c=>!c.k.startsWith('_'));
+ openModal(`Adicionar — ${mod.title}`,`
+  <form id="frm">${cols.map(c=>`<div class="field"><label>${c.l}</label>
+   ${c.t==='statusObra'?`<select name="${c.k}"><option>Em andamento</option><option>Planejada</option><option>Paralisada</option><option>Concluída</option></select>`
+   :c.t==='urgencia'?`<select name="${c.k}"><option>Emergencial</option><option>Alta</option><option>Normal</option><option>Baixa</option></select>`
+   :c.t==='statusCompra'?`<select name="${c.k}"><option>Solicitado</option><option>Em cotação</option><option>Aprovado</option><option>Comprado</option><option>Entregue</option></select>`
+   :`<input name="${c.k}" ${['Valor','Qtde','Prev','Exec','Saldo','Minimo','Necessaria','Comprar'].includes(c.k)?'type="number"':''} placeholder="${c.l}">`}
+   </div>`).join('')}</form>`,
+  `<button class="btn" onclick="closeModal()">Cancelar</button><button class="btn pri" onclick="saveAdd('${id}')">Salvar</button>`);
+}
+function saveAdd(id){
+ const f=document.getElementById('frm'),o={};
+ [...f.elements].forEach(e=>{if(e.name){let v=e.value;if(e.type==='number')v=v===''?0:Number(v);o[e.name]=v||'—'}});
+ DB[id].unshift(o);save();closeModal();route(id);toast('Registro adicionado ✓');
+}
+
+/* ---------- IMPORT PDF ---------- */
+function openImport(id){
+ const mod=MOD[id];
+ openModal(`Importar PDF — ${mod.title}`,`
+  <p style="color:var(--muted);font-size:13px;margin-bottom:14px">O sistema extrai o texto do PDF e pré-preenche o formulário. Confira os campos antes de salvar.</p>
+  <div class="drop" id="drop">📄<br><b>Clique para selecionar</b> ou arraste um PDF aqui</div>
+  <input type="file" id="pdf" accept="application/pdf" style="display:none">
+  <div class="pdfnote" id="pdfnote"></div>
+  <div id="pdfform"></div>`,
+  `<button class="btn" onclick="closeModal()">Fechar</button>`);
+ const drop=document.getElementById('drop'),inp=document.getElementById('pdf');
+ drop.onclick=()=>inp.click();
+ drop.ondragover=e=>{e.preventDefault();drop.style.borderColor='var(--brand)'};
+ drop.ondragleave=()=>drop.style.borderColor='';
+ drop.ondrop=e=>{e.preventDefault();if(e.dataTransfer.files[0])readPDF(e.dataTransfer.files[0],id)};
+ inp.onchange=()=>{if(inp.files[0])readPDF(inp.files[0],id)};
+}
+async function readPDF(file,id){
+ const note=document.getElementById('pdfnote');note.style.display='block';note.textContent='⏳ Lendo '+file.name+'...';
+ try{
+  const buf=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  let text='';
+  for(let p=1;p<=Math.min(pdf.numPages,5);p++){const pg=await pdf.getPage(p);const c=await pg.getTextContent();text+=c.items.map(i=>i.str).join(' ')+'\n'}
+  note.innerHTML=`✓ <b>${file.name}</b> lido (${pdf.numPages} pág). ${text.length} caracteres extraídos. Campos pré-preenchidos abaixo — ajuste e salve.`;
+  buildPdfForm(id,file.name,text);
+ }catch(e){note.textContent='⚠️ Não foi possível ler o PDF: '+e.message}
+}
+function guess(text,regexes){for(const r of regexes){const m=text.match(r);if(m)return m[1].trim()}return ''}
+// extrator guiado por rótulos: captura o valor após "rótulo:" até o próximo rótulo conhecido
+const STOP='material|servi[çc]o|objeto|descri[çc][aã]o|quantidade|qtde|quant|valor|montante|pre[çc]o|data|obra|local|frente|pavimento|fornecedor|categoria|unidade|tipo|status|urg[eê]ncia|cliente|respons[aá]vel|c[oó]digo|semana|equipe|prazo|nome|m[ií]nimo|saldo';
+function extractLabeled(text,labels){
+ for(const strict of [true,false])
+  for(const lab of labels){
+   const sep=strict?'\\s*[:\\-]\\s*':'\\s*[:\\-]?\\s*';
+   const re=new RegExp('(?:'+lab+')'+sep+'(.+?)(?=\\s+(?:'+STOP+')\\s*[:\\-]|$)','i');
+   const m=text.match(re); if(m&&m[1].trim())return m[1].trim();
+  }
+ return '';
+}
+const LBL={Material:['material','nome','descri','objeto'],Nome:['nome','material','objeto'],Servico:['servi','material'],
+ Necessaria:['quantidade','qtde','quant'],Qtde:['quantidade','qtde','quant'],Prev:['previsto','quantidade','qtde'],Exec:['executad','realizad'],
+ Valor:['valor','montante','total','pre[çc]o'],Obra:['obra'],Local:['local','frente','pavimento'],Fornecedor:['fornecedor'],
+ Categoria:['categoria'],Un:['unidade','un'],Tipo:['tipo'],Cliente:['cliente'],Responsavel:['respons'],Codigo:['c[oó]digo','ref'],
+ Equipe:['equipe'],Semana:['semana'],Risco:['risco'],Motivo:['motivo'],Minimo:['m[ií]nimo'],Saldo:['saldo','estoque'],Servicos:['servi'],Problemas:['problema'],Clima:['clima']};
+const NUMK=['Valor','Necessaria','Qtde','Prev','Exec','Saldo','Minimo','Comprar'];
+function buildPdfForm(id,fname,text){
+ const mod=MOD[id],cols=mod.cols.filter(c=>!c.k.startsWith('_'));
+ const date=guess(text,[/(\d{2}\/\d{2}\/\d{4})/,/(\d{4}-\d{2}-\d{2})/]);
+ const pre={};
+ if(id==='documentos'){pre.Nome=fname;pre.Data=date;pre.Tipo=/contrat/i.test(text)?'Contrato':/cronograma/i.test(text)?'Cronograma':/or[çc]amento/i.test(text)?'Orçamento':'Documento';pre.Obra=extractLabeled(text,['obra'])}
+ else cols.forEach(c=>{
+  if(c.k==='Data'){pre[c.k]=date;return}
+  if(!LBL[c.k])return; // deixa em branco chaves sem rótulo (IDs / campos derivados)
+  let v=extractLabeled(text,LBL[c.k]);
+  if(NUMK.includes(c.k)){const mn=v.match(/[\d][\d.,]*/);v=mn?mn[0].replace(/\.(?=\d{3}\b)/g,'').replace(',','.'):''}
+  pre[c.k]=v;
+ });
+ document.getElementById('pdfform').innerHTML=`<div style="margin-top:14px"><div style="font-size:11px;color:var(--muted);margin-bottom:8px">Texto extraído (confira e ajuste):</div><form id="frm">${cols.map(c=>`<div class="field"><label>${c.l}</label>
+   <input name="${c.k}" value="${(pre[c.k]||'').toString().replace(/"/g,'&quot;')}" placeholder="${c.l}"></div>`).join('')}</form>
+   <button class="btn pri" style="width:100%;justify-content:center" onclick="saveAdd('${id}')">Salvar registro</button></div>`;
+}
+
+/* ---------- IMPORT EXCEL (.xlsm = banco de dados) ---------- */
+function colVals(ws,letter,maxRow=400){ // le uma coluna a partir da linha 2 ate vazio
+ const out=[];
+ for(let r=2;r<=maxRow;r++){const c=ws[letter+r];if(!c||c.v===undefined||c.v==='')break;out.push(c.v)}
+ return out;
+}
+function readTable(ws,letters,keys,maxRow=400){ // tabela por colunas fixas (para abas com varias tabelas lado a lado)
+ const first=colVals(ws,letters[0],maxRow),out=[];
+ for(let i=0;i<first.length;i++){const o={};letters.forEach((L,j)=>{const c=ws[L+(2+i)];o[keys[j]]=c?c.v:''});out.push(o)}
+ return out;
+}
+// datas do Excel vem como Date proximo da meia-noite (com desvio de fuso); +12h e ler em UTC fixa o dia
+const iso=d=>{if(!(d instanceof Date))return d||'';const t=new Date(d.getTime()+43200000);
+ return `${t.getUTCFullYear()}-${String(t.getUTCMonth()+1).padStart(2,'0')}-${String(t.getUTCDate()).padStart(2,'0')}`};
+function importXlsm(buf,fname){
+ const wbx=XLSX.read(buf,{cellDates:true});
+ const L=wbx.Sheets['1_LANCAR'],C=wbx.Sheets['2_CONFIG'],A=wbx.Sheets['3_AUTO'];
+ if(!L||!C||!A){toast('⚠️ Arquivo sem as abas 1_LANCAR / 2_CONFIG / 3_AUTO');return false}
+ const lanc=XLSX.utils.sheet_to_json(L).map(r=>({...r,Data:iso(r.Data)}));
+ const servicos=readTable(C,['A','B','C','D','E','F'],['Servico','Disciplina','Un','RUP','CustoUnit','NoEscopo']);
+ const materiais=readTable(C,['H','I','J'],['Material','Un','EstoqueMin']);
+ const consumo=readTable(A,['A','B','C'],['Servico','Material','ConsumoUnit']);
+ const curvaPrev=readTable(A,['T','U'],['Mes','PrevPct']).map(r=>({Mes:iso(r.Mes),PrevPct:r.PrevPct}));
+ const custoDe=s=>{const x=servicos.find(v=>v.Servico===s);return x?Number(x.CustoUnit)||0:0};
+ // views dos modulos
+ const T=t=>lanc.filter(r=>r.Tipo===t);
+ DB.planSemanal=T('Plano semanal').map(r=>({Semana:r.Data,Servico:r.Servico,Local:r.Frente,Qtde:Number(r.Qtde)||0,Equipe:r.Equipe||'—',Risco:r.Obs||'—'}));
+ DB.medicoes=T('Medição').map(r=>({Servico:r.Servico,Local:r.Frente,Prev:Number(r.Qtde)||0,Exec:Number(r.QtdeExec)||0,Data:r.Data,Motivo:r.Obs||'—'}));
+ DB.diario=T('Diário').map(r=>({Data:r.Data,Local:r.Frente,Equipe:r.Equipe||'—',Clima:'—',Servicos:r.Obs||'—',Qtde:'',Problemas:'—'}));
+ const CR=wbx.Sheets['1_CRONO'];
+ if(CR)DB.crono=XLSX.utils.sheet_to_json(CR).map(r=>({Servico:r.Servico||'',Frente:r.Frente||'',
+   InicioPrev:iso(r.InicioPrev),FimPrev:iso(r.FimPrev),InicioReal:iso(r.InicioReal),FimReal:iso(r.FimReal)}));
+ const saldo=m=>T('Entrada estoque').filter(r=>r.Material===m).reduce((s,r)=>s+(+r.Qtde||0),0)
+             -T('Saída estoque').filter(r=>r.Material===m).reduce((s,r)=>s+(+r.Qtde||0),0);
+ DB.materiais=materiais.map((m,i)=>({Codigo:'M'+String(i+1).padStart(3,'0'),Nome:m.Material,Categoria:'—',Un:m.Un,Saldo:saldo(m.Material),Minimo:Number(m.EstoqueMin)||0}));
+ // compras automaticas: necessidade (plano x consumo) - saldo
+ const planoPor=s=>DB.planSemanal.filter(p=>p.Servico===s).reduce((x,p)=>x+p.Qtde,0);
+ const nec={};consumo.forEach(c=>{const q=planoPor(c.Servico)*Number(c.ConsumoUnit||0);if(q>0)nec[c.Material]=(nec[c.Material]||0)+q});
+ DB.compras=Object.entries(nec).map(([mat,q],i)=>{const s=saldo(mat),cp=Math.max(0,q-s);
+   return {Sol:'SC'+String(i+1).padStart(2,'0'),Material:mat,Necessaria:Math.round(q*100)/100,Saldo:s,Comprar:Math.round(cp*100)/100,
+     Urgencia:cp<=0?'Baixa':(s<=0?'Emergencial':'Alta'),Status:'Solicitado'}}).filter(c=>c.Necessaria>0);
+ // agregados p/ dashboard
+ const efS={},efP={};DB.medicoes.forEach(m=>{efS[m.Servico]=(efS[m.Servico]||0)+m.Exec;efP[m.Servico]=(efP[m.Servico]||0)+m.Prev});
+ const custoServ=Object.keys(efP).map(s=>[s,efP[s]*custoDe(s),efS[s]*custoDe(s)]);
+ const totPrev=Object.values(efP).reduce((a,b)=>a+b,0);
+ const ultimoMes=DB.medicoes.reduce((mx,x)=>x.Data&&x.Data.slice(0,7)>mx?x.Data.slice(0,7):mx,'');
+ const meses=curvaPrev.map(r=>r.Mes), real=meses.map(m=>{
+   const fim=m.slice(0,7);
+   if(ultimoMes&&fim>ultimoMes)return null; // sem medicao ainda -> nao desenha
+   const ex=DB.medicoes.filter(x=>x.Data&&x.Data.slice(0,7)<=fim).reduce((s,x)=>s+x.Exec,0);
+   return totPrev?Math.round(ex/totPrev*100):0});
+ DB.calc={custoPrev:custoServ.reduce((s,x)=>s+x[1],0),custoReal:custoServ.reduce((s,x)=>s+x[2],0),
+   curva:{labels:meses.map(m=>{const[y,mo]=m.split('-');return ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][mo-1]+'/'+y.slice(2)}),
+     prev:curvaPrev.map(r=>Number(r.PrevPct)||0),real},
+   custoServ};
+ DB._fonte=fname;save();buildNav();route('dashboard');
+ toast('✓ '+fname+' carregado — '+lanc.length+' lançamentos');
+ return true;
+}
+document.getElementById('xlsm').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{importXlsm(await f.arrayBuffer(),f.name)}catch(err){toast('⚠️ Erro ao ler: '+err.message)}
+ e.target.value='';
+};
+
+/* ---------- MODAL ---------- */
+function openModal(title,body,footer){
+ document.getElementById('modal').innerHTML=`<div class="mh"><b>${title}</b><button class="x" onclick="closeModal()">×</button></div>
+  <div class="mb">${body}</div>${footer?`<div class="mf">${footer}</div>`:''}`;
+ document.getElementById('overlay').classList.add('on');
+}
+function closeModal(){document.getElementById('overlay').classList.remove('on')}
+document.getElementById('overlay').onclick=e=>{if(e.target.id==='overlay')closeModal()};
+
+/* ---------- INIT ---------- */
+buildNav();route('dashboard');
+</script>
+</body>
+</html>

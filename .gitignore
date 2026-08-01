@@ -1,0 +1,8 @@
+# Planilhas geradas pelos scripts (outputs — podem conter dados) e temporarios
+*.xlsm
+*.xlsx
+_tmp*
+
+# Sistema
+.DS_Store
+Thumbs.db
